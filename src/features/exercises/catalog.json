@@ -1,0 +1,76 @@
+[
+  {"name":"Développé couché","primaryMuscle":"Pectoraux","secondaryMuscles":["Triceps","Épaules"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Développé incliné","primaryMuscle":"Pectoraux","secondaryMuscles":["Épaules","Triceps"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Développé couché haltères","primaryMuscle":"Pectoraux","secondaryMuscles":["Triceps","Épaules"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Développé incliné haltères","primaryMuscle":"Pectoraux","secondaryMuscles":["Épaules","Triceps"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Développé couché à la machine","primaryMuscle":"Pectoraux","secondaryMuscles":["Triceps"],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Écarté à la poulie","primaryMuscle":"Pectoraux","secondaryMuscles":[],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Écarté haltères","primaryMuscle":"Pectoraux","secondaryMuscles":["Épaules"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Pompes","primaryMuscle":"Pectoraux","secondaryMuscles":["Triceps","Épaules"],"equipment":"Poids du corps","inputType":"reps_only"},
+  {"name":"Dips","primaryMuscle":"Pectoraux","secondaryMuscles":["Triceps","Épaules"],"equipment":"Poids du corps","inputType":"bodyweight_weighted"},
+
+  {"name":"Soulevé de terre","primaryMuscle":"Dos","secondaryMuscles":["Ischios","Fessiers","Lombaires","Trapèzes"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Tractions","primaryMuscle":"Dos","secondaryMuscles":["Biceps","Avant-bras"],"equipment":"Poids du corps","inputType":"bodyweight_weighted"},
+  {"name":"Tractions supination","primaryMuscle":"Dos","secondaryMuscles":["Biceps"],"equipment":"Poids du corps","inputType":"bodyweight_weighted"},
+  {"name":"Rowing barre","primaryMuscle":"Dos","secondaryMuscles":["Biceps","Lombaires"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Rowing haltère un bras","primaryMuscle":"Dos","secondaryMuscles":["Biceps"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Tirage vertical","primaryMuscle":"Dos","secondaryMuscles":["Biceps"],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Tirage horizontal","primaryMuscle":"Dos","secondaryMuscles":["Biceps","Trapèzes"],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Rowing à la machine","primaryMuscle":"Dos","secondaryMuscles":["Biceps"],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Haussements d'épaules","primaryMuscle":"Trapèzes","secondaryMuscles":["Avant-bras"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Extensions lombaires","primaryMuscle":"Lombaires","secondaryMuscles":["Fessiers","Ischios"],"equipment":"Poids du corps","inputType":"bodyweight_weighted"},
+
+  {"name":"Développé militaire","primaryMuscle":"Épaules","secondaryMuscles":["Triceps"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Développé épaules haltères","primaryMuscle":"Épaules","secondaryMuscles":["Triceps"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Élévations latérales","primaryMuscle":"Épaules","secondaryMuscles":["Trapèzes"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Élévations latérales à la poulie","primaryMuscle":"Épaules","secondaryMuscles":[],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Élévations frontales","primaryMuscle":"Épaules","secondaryMuscles":["Pectoraux"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Oiseau","primaryMuscle":"Épaules","secondaryMuscles":["Dos","Trapèzes"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Face pull","primaryMuscle":"Épaules","secondaryMuscles":["Trapèzes","Dos"],"equipment":"Poulie","inputType":"weight_reps"},
+
+  {"name":"Curl barre","primaryMuscle":"Biceps","secondaryMuscles":["Avant-bras"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Curl haltères","primaryMuscle":"Biceps","secondaryMuscles":["Avant-bras"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Curl marteau","primaryMuscle":"Biceps","secondaryMuscles":["Avant-bras"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Curl pupitre","primaryMuscle":"Biceps","secondaryMuscles":[],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Curl à la poulie","primaryMuscle":"Biceps","secondaryMuscles":["Avant-bras"],"equipment":"Poulie","inputType":"weight_reps"},
+
+  {"name":"Extension triceps à la poulie","primaryMuscle":"Triceps","secondaryMuscles":[],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Barre au front","primaryMuscle":"Triceps","secondaryMuscles":[],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Extension triceps nuque","primaryMuscle":"Triceps","secondaryMuscles":[],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Développé couché prise serrée","primaryMuscle":"Triceps","secondaryMuscles":["Pectoraux","Épaules"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Dips entre deux bancs","primaryMuscle":"Triceps","secondaryMuscles":["Épaules"],"equipment":"Poids du corps","inputType":"reps_only"},
+
+  {"name":"Squat","primaryMuscle":"Quadriceps","secondaryMuscles":["Fessiers","Ischios","Lombaires"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Squat avant","primaryMuscle":"Quadriceps","secondaryMuscles":["Fessiers","Abdos"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Presse à cuisses","primaryMuscle":"Quadriceps","secondaryMuscles":["Fessiers","Ischios"],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Hack squat","primaryMuscle":"Quadriceps","secondaryMuscles":["Fessiers"],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Fentes","primaryMuscle":"Quadriceps","secondaryMuscles":["Fessiers","Ischios"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Squat bulgare","primaryMuscle":"Quadriceps","secondaryMuscles":["Fessiers"],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Leg extension","primaryMuscle":"Quadriceps","secondaryMuscles":[],"equipment":"Machine","inputType":"weight_reps"},
+
+  {"name":"Soulevé de terre roumain","primaryMuscle":"Ischios","secondaryMuscles":["Fessiers","Lombaires"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Leg curl allongé","primaryMuscle":"Ischios","secondaryMuscles":["Mollets"],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Leg curl assis","primaryMuscle":"Ischios","secondaryMuscles":[],"equipment":"Machine","inputType":"weight_reps"},
+
+  {"name":"Hip thrust","primaryMuscle":"Fessiers","secondaryMuscles":["Ischios"],"equipment":"Barre","inputType":"weight_reps"},
+  {"name":"Kickback à la poulie","primaryMuscle":"Fessiers","secondaryMuscles":["Ischios"],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Abduction à la machine","primaryMuscle":"Fessiers","secondaryMuscles":[],"equipment":"Machine","inputType":"weight_reps"},
+
+  {"name":"Mollets debout","primaryMuscle":"Mollets","secondaryMuscles":[],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Mollets assis","primaryMuscle":"Mollets","secondaryMuscles":[],"equipment":"Machine","inputType":"weight_reps"},
+  {"name":"Mollets à la presse","primaryMuscle":"Mollets","secondaryMuscles":[],"equipment":"Machine","inputType":"weight_reps"},
+
+  {"name":"Crunch","primaryMuscle":"Abdos","secondaryMuscles":[],"equipment":"Poids du corps","inputType":"reps_only"},
+  {"name":"Relevé de jambes suspendu","primaryMuscle":"Abdos","secondaryMuscles":["Avant-bras"],"equipment":"Poids du corps","inputType":"reps_only"},
+  {"name":"Crunch à la poulie","primaryMuscle":"Abdos","secondaryMuscles":[],"equipment":"Poulie","inputType":"weight_reps"},
+  {"name":"Roue abdominale","primaryMuscle":"Abdos","secondaryMuscles":["Épaules","Lombaires"],"equipment":"Autre","inputType":"reps_only"},
+  {"name":"Gainage","primaryMuscle":"Abdos","secondaryMuscles":["Lombaires","Épaules"],"equipment":"Poids du corps","inputType":"duration"},
+
+  {"name":"Curl poignets","primaryMuscle":"Avant-bras","secondaryMuscles":[],"equipment":"Haltères","inputType":"weight_reps"},
+  {"name":"Marche du fermier","primaryMuscle":"Avant-bras","secondaryMuscles":["Trapèzes","Abdos"],"equipment":"Haltères","inputType":"distance"},
+
+  {"name":"Course à pied","primaryMuscle":"Cardio","secondaryMuscles":["Quadriceps","Mollets"],"equipment":"Autre","inputType":"distance"},
+  {"name":"Rameur","primaryMuscle":"Cardio","secondaryMuscles":["Dos","Quadriceps"],"equipment":"Machine","inputType":"distance"},
+  {"name":"Vélo","primaryMuscle":"Cardio","secondaryMuscles":["Quadriceps"],"equipment":"Machine","inputType":"duration"},
+  {"name":"Corde à sauter","primaryMuscle":"Cardio","secondaryMuscles":["Mollets"],"equipment":"Autre","inputType":"duration"}
+]
