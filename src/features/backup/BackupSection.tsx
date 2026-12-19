@@ -87,6 +87,7 @@ function ImportSheet({ backup, warnings, name, onClose }: { backup: BackupFile; 
         <li><span>Routines</span><b>{s.routines}</b></li>
         <li><span>Exercices créés</span><b>{s.customExercises}</b></li>
         <li><span>Mesures de poids</span><b>{s.bodyMeasures}</b></li>
+        {s.heartWorkouts > 0 && <li><span>Séances avec fréquence cardiaque</span><b>{s.heartWorkouts}</b></li>}
       </ul>
       {warnings.length > 0 && <p className="notice err">{warnings.join(' · ')}</p>}
       <p>Vos données actuelles seront <b>remplacées</b> par celles de ce fichier. Exportez-les d'abord si vous voulez pouvoir y revenir.</p>

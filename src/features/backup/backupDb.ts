@@ -5,10 +5,8 @@ import { buildBackup, parseBackup, setsToCsv, TABLE_NAMES, type BackupData, type
 export const LAST_EXPORT_KEY = 'lastExportAt'
 
 export async function readAll(): Promise<BackupData> {
-  const [exercises, routines, routineExercises, workouts, workoutExercises, sets, bodyMeasures, settings] = await Promise.all(
-    TABLE_NAMES.map((t) => db.table(t).toArray()),
-  )
-  return { exercises, routines, routineExercises, workouts, workoutExercises, sets, bodyMeasures, settings } as BackupData
+  const rows = await Promise.all(TABLE_NAMES.map((t) => db.table(t).toArray()))
+  return Object.fromEntries(TABLE_NAMES.map((t, i) => [t, rows[i]])) as unknown as BackupData
 }
 
 export async function exportBackup(): Promise<{ file: BackupFile; text: string }> {

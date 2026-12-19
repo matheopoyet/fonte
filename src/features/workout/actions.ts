@@ -179,10 +179,11 @@ export function finishWorkout(workoutId: string): Promise<WorkoutSummary> {
 
 /** Abandonne : supprime la séance en cours et tout ce qu'elle contient. */
 export function abandonWorkout(workoutId: string): Promise<void> {
-  return db.transaction('rw', db.workouts, db.workoutExercises, db.sets, async () => {
+  return db.transaction('rw', db.workouts, db.workoutExercises, db.sets, db.heartRates, async () => {
     const wes = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
     await db.sets.where('workoutExerciseId').anyOf(wes.map((e) => e.id)).delete()
     await db.workoutExercises.bulkDelete(wes.map((e) => e.id))
+    await db.heartRates.where('workoutId').equals(workoutId).delete()
     await db.workouts.delete(workoutId)
   })
 }
@@ -192,17 +193,20 @@ export async function deleteWorkout(workoutId: string): Promise<() => Promise<vo
   const workout = await db.workouts.get(workoutId)
   const wes = await db.workoutExercises.where('workoutId').equals(workoutId).toArray()
   const sets = await db.sets.where('workoutExerciseId').anyOf(wes.map((e) => e.id)).toArray()
-  await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, async () => {
+  const heart = await db.heartRates.where('workoutId').equals(workoutId).toArray()
+  await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, db.heartRates, async () => {
     await db.sets.bulkDelete(sets.map((s) => s.id))
     await db.workoutExercises.bulkDelete(wes.map((e) => e.id))
+    await db.heartRates.bulkDelete(heart.map((h) => h.id))
     await db.workouts.delete(workoutId)
   })
   return async () => {
     if (!workout) return
-    await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, async () => {
+    await db.transaction('rw', db.workouts, db.workoutExercises, db.sets, db.heartRates, async () => {
       await db.workouts.put(workout)
       await db.workoutExercises.bulkPut(wes)
       await db.sets.bulkPut(sets)
+      await db.heartRates.bulkPut(heart)
     })
   }
 }

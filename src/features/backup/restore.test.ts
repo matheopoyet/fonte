@@ -18,6 +18,7 @@ async function fill() {
     { id: 's2', updatedAt: 'u', workoutExerciseId: 'we1', position: 1, type: 'warmup', weightKg: null, reps: null, durationS: null, distanceM: null, rpe: null, doneAt: null },
   ])
   await db.bodyMeasures.put({ id: 'm1', updatedAt: 'u', date: '2026-01-01', weightKg: 80.25, bodyFatPct: 15.5 })
+  await db.heartRates.put({ id: 'h1', updatedAt: 'u', workoutId: 'w1', samples: [[0, 95], [5, 101], [10, 118]] })
   await db.settings.bulkPut([{ key: 'unit', value: 'lb' }, { key: 'oneRmFormula', value: 'brzycki' }, { key: 'restTimer', value: { endsAt: 5, totalS: 90 } }])
 }
 

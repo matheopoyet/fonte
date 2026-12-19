@@ -12,6 +12,10 @@ import type { OneRmFormula } from '../../lib/calc'
 import { describeRecord } from '../records/records'
 import { workoutRecords, type ExerciseRecords } from '../records/workoutRecords'
 import { routineFromWorkout } from '../routines/actions'
+import { heartMonitor } from '../heart/heart'
+import { loadHeart } from '../heart/heartDb'
+import { summarizeHeart, type HeartSummary } from '../heart/heartMath'
+import { HeartPanel } from '../heart/HeartPanel'
 import { abandonWorkout, finishWorkout, updateWorkout, type WorkoutSummary } from './actions'
 import { useActiveWorkout, useElapsed } from './useActiveWorkout'
 import { WorkoutBody } from './WorkoutBody'
@@ -20,14 +24,20 @@ export function Workout({ go }: { go: Go }) {
   const onExit = () => go('accueil')
   const workout = useActiveWorkout()
   const formula = useSetting<OneRmFormula>('oneRmFormula', 'epley')
-  const [summary, setSummary] = useState<(WorkoutSummary & { records: ExerciseRecords[] }) | null>(null)
+  const [summary, setSummary] = useState<RecapData | null>(null)
 
   if (summary) return <Recap summary={summary} go={go} onClose={() => { setSummary(null); onExit() }} />
   if (workout === undefined) return null
   if (workout === null) return <NoWorkout onExit={onExit} />
   return <ActiveWorkout workout={workout} onExit={onExit}
-    onFinished={async (s) => setSummary({ ...s, records: await workoutRecords(s.workoutId, formula) })} />
+    onFinished={async (s) => setSummary({
+      ...s,
+      records: await workoutRecords(s.workoutId, formula),
+      heart: summarizeHeart((await loadHeart(s.workoutId))?.samples ?? []),
+    })} />
 }
+
+type RecapData = WorkoutSummary & { records: ExerciseRecords[]; heart: HeartSummary | null }
 
 function NoWorkout({ onExit }: { onExit: () => void }) {
   return (
@@ -65,6 +75,8 @@ function ActiveWorkout({ workout, onFinished, onExit }: {
         <button className="finish-btn" onClick={() => setConfirm('finish')}>Terminer</button>
       </div>
 
+      <HeartPanel workout={workout} />
+
       <WorkoutBody workout={workout} />
 
       <button className="big-btn secondary danger" onClick={() => setConfirm('abandon')}>Abandonner la séance</button>
@@ -80,7 +92,7 @@ function ActiveWorkout({ workout, onFinished, onExit }: {
             </p>
           )}
           <button className="big-btn" disabled={counts.done === 0}
-            onClick={async () => { await onFinished(await finishWorkout(workout.id)) }}>
+            onClick={async () => { await heartMonitor.stop(); await onFinished(await finishWorkout(workout.id)) }}>
             Terminer et enregistrer
           </button>
           <button className="big-btn secondary" onClick={() => setConfirm(null)}>Continuer la séance</button>
@@ -90,7 +102,7 @@ function ActiveWorkout({ workout, onFinished, onExit }: {
       {confirm === 'abandon' && (
         <Sheet title="Abandonner la séance ?" onClose={() => setConfirm(null)}>
           <p>Tout ce qui a été saisi dans cette séance sera supprimé. Cette action est définitive.</p>
-          <button className="big-btn danger-fill" onClick={async () => { await abandonWorkout(workout.id); onExit() }}>
+          <button className="big-btn danger-fill" onClick={async () => { await heartMonitor.stop(); await abandonWorkout(workout.id); onExit() }}>
             Supprimer la séance
           </button>
           <button className="big-btn secondary" onClick={() => setConfirm(null)}>Continuer la séance</button>
@@ -100,7 +112,7 @@ function ActiveWorkout({ workout, onFinished, onExit }: {
   )
 }
 
-function Recap({ summary, go, onClose }: { summary: WorkoutSummary & { records: ExerciseRecords[] }; go: Go; onClose: () => void }) {
+function Recap({ summary, go, onClose }: { summary: RecapData; go: Go; onClose: () => void }) {
   const unit = useUnit()
   const total = summary.records.reduce((n, r) => n + r.hits.length, 0)
   return (
@@ -112,6 +124,8 @@ function Recap({ summary, go, onClose }: { summary: WorkoutSummary & { records: 
         <li><span>Séries</span><b>{summary.sets}</b></li>
         <li><span>Exercices</span><b>{summary.exercises}</b></li>
         <li><span>Records battus</span><b>{total}</b></li>
+        {summary.heart && <li><span>Fréquence cardiaque moyenne</span><b>{summary.heart.avg} bpm</b></li>}
+        {summary.heart && <li><span>Fréquence cardiaque maximale</span><b>{summary.heart.max} bpm</b></li>}
       </ul>
 
       {summary.records.map((r) => (

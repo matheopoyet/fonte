@@ -6,6 +6,7 @@ import { formatDuration } from '../../lib/calc'
 import { fmtLongDay, fmtTime } from '../../lib/dates'
 import { fmtWeight } from '../../lib/units'
 import { useUnit } from '../../lib/useUnit'
+import { HeartCard } from '../heart/HeartChart'
 import { routineFromWorkout } from '../routines/actions'
 import { deleteWorkout, updateWorkout } from '../workout/actions'
 import { WorkoutBody } from '../workout/WorkoutBody'
@@ -49,6 +50,8 @@ export function WorkoutDetail({ id, go }: { id: string; go: Go }) {
       <p className="hint">
         {fmtLongDay(workout.startedAt)} · {fmtTime(workout.startedAt)} · {formatDuration(duration)} · {fmtWeight(volume ?? 0, unit, 0)}
       </p>
+
+      <HeartCard workoutId={id} durationS={Math.round(duration / 1000)} />
 
       <WorkoutBody workout={workout} />
 

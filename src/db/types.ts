@@ -70,6 +70,15 @@ export interface BodyMeasure extends Row {
   bodyFatPct: number | null
 }
 
+/**
+ * Fréquence cardiaque d'une séance : une ligne par séance, une valeur moyenne par tranche de 5 s.
+ * Chaque échantillon est [secondes depuis le début de la séance, battements par minute].
+ */
+export interface HeartRecord extends Row {
+  workoutId: string
+  samples: [number, number][]
+}
+
 export interface Setting {
   key: string
   value: unknown

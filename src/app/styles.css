@@ -192,6 +192,23 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .reminder p { margin: 0 0 10px; }
 .reminder-actions { display: flex; gap: 8px; }
 
+/* Fréquence cardiaque */
+.heart-note { margin: 6px 2px 12px; }
+.heart-idle { margin-bottom: 4px; }
+.heart-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+.heart-now { font-size: 18px; white-space: nowrap; }
+.heart-now b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.heart-row .big-btn { width: auto; padding: 0 18px; margin: 0; }
+.heart-panel .hint { margin: 4px 0 0; }
+.heart-tiles { grid-template-columns: repeat(3, 1fr); margin: 8px 0; }
+.heart-tiles .tile { background: var(--bg); }
+.heart-tiles .tile b { font-size: 17px; }
+.heart-chart { display: block; width: 100%; height: auto; }
+.heart-grid { stroke: var(--line); stroke-width: 1; }
+.heart-axis { fill: var(--muted); font-size: 10px; }
+.heart-line { fill: none; stroke: var(--accent-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.heart-dot { fill: var(--accent-text); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

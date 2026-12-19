@@ -27,6 +27,7 @@ const sample = (): BackupData => ({
   ],
   bodyMeasures: [{ id: 'm1', updatedAt: '', date: '2026-02-01', weightKg: 80.4, bodyFatPct: null }],
   settings: [{ key: 'unit', value: 'lb' }, { key: 'restTimer', value: { endsAt: 1 } }, { key: 'lastExportAt', value: 'x' }],
+  heartRates: [{ id: 'h2', updatedAt: '', workoutId: 'w2', samples: [[0, 110], [5, 120], [10, 130]] }],
 })
 const text = (mutate?: (b: ReturnType<typeof buildBackup>) => void) => {
   const b = buildBackup(sample(), '2026-04-01T08:00:00Z')
@@ -47,7 +48,7 @@ describe('sauvegarde JSON', () => {
     }
   })
   it('résumé : séances terminées seulement', () => {
-    expect(summarize(sample())).toEqual({ workouts: 2, sets: 4, routines: 1, customExercises: 1, bodyMeasures: 1 })
+    expect(summarize(sample())).toEqual({ workouts: 2, sets: 4, routines: 1, customExercises: 1, bodyMeasures: 1, heartWorkouts: 1 })
   })
   it.each([
     ['texte quelconque', 'bonjour'],
@@ -60,6 +61,9 @@ describe('sauvegarde JSON', () => {
     ['mesure à date invalide', text((b) => { b.data.bodyMeasures[0].date = '01/02/2026' })],
     ['identifiants en double', text((b) => { b.data.workouts[1].id = 'w2' })],
     ['deux mesures le même jour', text((b) => { b.data.bodyMeasures.push({ ...b.data.bodyMeasures[0], id: 'm2' }) })],
+    ['mesure cardiaque illisible', text((b) => { (b.data.heartRates[0] as unknown as Record<string, unknown>).samples = [[0, 'cent']] })],
+    ['fréquence cardiaque nulle', text((b) => { b.data.heartRates[0].samples = [[0, 0]] })],
+    ['deux fiches cardiaques pour une séance', text((b) => { b.data.heartRates.push({ ...b.data.heartRates[0], id: 'h3' }) })],
   ])('refuse : %s', (_label, input) => {
     expect(parseBackup(input).ok).toBe(false)
   })
@@ -74,6 +78,28 @@ describe('sauvegarde JSON', () => {
       expect(r.backup.data.workoutExercises.some((s) => s.id === 'weo')).toBe(false)
       expect(r.warnings.length).toBe(2)
     }
+  })
+})
+
+describe('fréquence cardiaque dans la sauvegarde', () => {
+  it("un fichier de format 1 (sans mesures cardiaques) se lit encore", () => {
+    const r = parseBackup(text((b) => {
+      b.format = 1
+      delete (b.data as unknown as Record<string, unknown>).heartRates
+    }))
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.backup.data.heartRates).toEqual([])
+  })
+  it('écarte les mesures dont la séance a disparu', () => {
+    const r = parseBackup(text((b) => { b.data.heartRates.push({ id: 'h9', updatedAt: '', workoutId: 'perdue', samples: [[0, 90]] }) }))
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.backup.data.heartRates.map((h) => h.id)).toEqual(['h2'])
+      expect(r.warnings).toEqual(['1 mesure(s) cardiaque(s) sans parent ignoré(e)s'])
+    }
+  })
+  it("l'export porte le numéro de format 2", () => {
+    expect(buildBackup(sample(), 'x').format).toBe(2)
   })
 })
 

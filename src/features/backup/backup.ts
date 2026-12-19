@@ -1,11 +1,16 @@
 // Format de sauvegarde, validation et CSV. Aucune dépendance à la base : tout est testable seul.
 import type {
-  BodyMeasure, Exercise, Routine, RoutineExercise, Setting, WorkSet, Workout, WorkoutExercise,
+  BodyMeasure, Exercise, HeartRecord, Routine, RoutineExercise, Setting, WorkSet, Workout, WorkoutExercise,
 } from '../../db/types'
 
 export const BACKUP_APP = 'fonte'
-/** Numéro de format : à incrémenter si la structure change (un ancien fichier reste lisible, un plus récent est refusé). */
-export const BACKUP_FORMAT = 1
+/**
+ * Numéro de format : à incrémenter si la structure change (un ancien fichier reste lisible, un plus récent est refusé).
+ * 1 : version d'origine. 2 : ajout de la table `heartRates` (absente d'un fichier de format 1 : lue comme vide).
+ */
+export const BACKUP_FORMAT = 2
+/** Tables qui peuvent manquer dans un ancien fichier. */
+const OPTIONAL_TABLES: readonly string[] = ['heartRates']
 
 /** Réglages propres à l'appareil : jamais sauvegardés. */
 export const DEVICE_SETTINGS = ['restTimer', 'lastExportAt', 'reminderSnoozedUntil'] as const
@@ -19,10 +24,11 @@ export interface BackupData {
   sets: WorkSet[]
   bodyMeasures: BodyMeasure[]
   settings: Setting[]
+  heartRates: HeartRecord[]
 }
 export type TableName = keyof BackupData
 export const TABLE_NAMES: TableName[] = [
-  'exercises', 'routines', 'routineExercises', 'workouts', 'workoutExercises', 'sets', 'bodyMeasures', 'settings',
+  'exercises', 'routines', 'routineExercises', 'workouts', 'workoutExercises', 'sets', 'bodyMeasures', 'settings', 'heartRates',
 ]
 
 export interface BackupFile {
@@ -49,6 +55,9 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const isStr = (v: unknown): v is string => typeof v === 'string'
 const isNumOrNull = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v))
 const DATE = /^\d{4}-\d{2}-\d{2}$/
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const isSamples = (v: unknown): boolean =>
+  Array.isArray(v) && v.every((p) => Array.isArray(p) && p.length === 2 && isNum(p[0]) && isNum(p[1]) && p[0] >= 0 && p[1] > 0)
 
 /** Contrôle minimal d'une ligne, table par table. Renvoie le défaut trouvé, ou null. */
 function rowProblem(table: TableName, r: Record<string, unknown>): string | null {
@@ -62,6 +71,7 @@ function rowProblem(table: TableName, r: Record<string, unknown>): string | null
     case 'workoutExercises': return isStr(r.workoutId) && isStr(r.exerciseId) ? null : 'exercice de séance incomplet'
     case 'sets': return isStr(r.workoutExerciseId) && isStr(r.type) && isNumOrNull(r.weightKg) && isNumOrNull(r.reps) ? null : 'série incomplète'
     case 'bodyMeasures': return isStr(r.date) && DATE.test(r.date) && isNumOrNull(r.weightKg) ? null : 'mesure de poids invalide'
+    case 'heartRates': return isStr(r.workoutId) && isSamples(r.samples) ? null : 'mesures cardiaques invalides'
   }
 }
 
@@ -80,7 +90,8 @@ export function parseBackup(text: string): ParseResult {
 
   const data = {} as BackupData
   for (const t of TABLE_NAMES) {
-    const rows = (raw.data as Record<string, unknown>)[t]
+    let rows = (raw.data as Record<string, unknown>)[t]
+    if (rows === undefined && OPTIONAL_TABLES.includes(t)) rows = [] // fichier d'avant l'ajout de cette table
     if (!Array.isArray(rows)) return { ok: false, error: `Table « ${t} » absente du fichier.` }
     for (const r of rows) {
       const problem = isObj(r) ? rowProblem(t, r) : 'ligne illisible'
@@ -95,6 +106,8 @@ export function parseBackup(text: string): ParseResult {
   }
   const dates = data.bodyMeasures.map((m) => m.date)
   if (new Set(dates).size !== dates.length) return { ok: false, error: 'Deux mesures de poids portent la même date.' }
+  const heartOwners = data.heartRates.map((h) => h.workoutId)
+  if (new Set(heartOwners).size !== heartOwners.length) return { ok: false, error: 'Deux séries de mesures cardiaques portent sur la même séance.' }
 
   // Lignes orphelines (parent absent) : on les écarte pour ne pas importer des données invisibles.
   const warnings: string[] = []
@@ -109,6 +122,7 @@ export function parseBackup(text: string): ParseResult {
   data.workoutExercises = keep(data.workoutExercises, (e) => workoutIds.has(e.workoutId), 'exercice(s) de séance')
   const weIds = new Set(data.workoutExercises.map((e) => e.id))
   data.sets = keep(data.sets, (s) => weIds.has(s.workoutExerciseId), 'série(s)')
+  data.heartRates = keep(data.heartRates, (h) => workoutIds.has(h.workoutId), 'mesure(s) cardiaque(s)')
   data.settings = data.settings.filter((s) => !(DEVICE_SETTINGS as readonly string[]).includes(s.key))
 
   return { ok: true, backup: { app: BACKUP_APP, format: raw.format, exportedAt: raw.exportedAt, data }, warnings }
@@ -122,6 +136,7 @@ export function summarize(d: BackupData) {
     routines: d.routines.length,
     customExercises: d.exercises.filter((e) => e.isCustom).length,
     bodyMeasures: d.bodyMeasures.length,
+    heartWorkouts: d.heartRates.length,
   }
 }
 

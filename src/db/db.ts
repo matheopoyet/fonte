@@ -1,6 +1,6 @@
 import Dexie, { type Table } from 'dexie'
 import type {
-  BodyMeasure, Exercise, Routine, RoutineExercise, Setting, WorkSet, Workout, WorkoutExercise,
+  BodyMeasure, Exercise, HeartRecord, Routine, RoutineExercise, Setting, WorkSet, Workout, WorkoutExercise,
 } from './types'
 
 class FonteDB extends Dexie {
@@ -12,6 +12,7 @@ class FonteDB extends Dexie {
   sets!: Table<WorkSet, string>
   bodyMeasures!: Table<BodyMeasure, string>
   settings!: Table<Setting, string>
+  heartRates!: Table<HeartRecord, string>
 
   constructor() {
     super('fonte')
@@ -25,6 +26,10 @@ class FonteDB extends Dexie {
       sets: 'id, workoutExerciseId, doneAt',
       bodyMeasures: 'id, &date',
       settings: 'key',
+    })
+    // Version 2 : fréquence cardiaque (une ligne par séance). Les autres tables ne changent pas.
+    this.version(2).stores({
+      heartRates: 'id, &workoutId',
     })
   }
 }
